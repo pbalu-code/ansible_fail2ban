@@ -1,0 +1,12 @@
+---
+- name: Create paths override file for apache2
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/paths-overrides.local
+    content: |
+      [DEFAULT]
+      apache_error_log = /var/log/apache2/*error_log
+      apache_access_log = /var/log/apache2/*access_log
+      #logpath = /var/log/apache2/*error.log
+  notify: Restart fail2ban
+  tags:
+    - fail2ban

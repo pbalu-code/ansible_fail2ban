@@ -1,0 +1,50 @@
+# Default files
+# nginx-bad-request.conf
+# nginx-botsearch.conf
+# nginx-http-auth.conf
+# nginx-limit-req.conf
+
+[sshd]
+enabled = false
+
+[nginx-4xx]
+enabled = true
+port    = http,https
+filter  = nginx-4xx
+backend = auto
+logpath = %(nginx_access_log)s
+
+[nginx-http-auth]
+enabled = true
+port    = http,https
+filter  = nginx-http-auth
+backend = auto
+logpath = %(nginx_error_log)s
+
+[nginx-botsearch]
+enabled = true
+port    = http,https
+filter  = nginx-botsearch
+backend = auto
+logpath = %(nginx_access_log)s
+
+[nginx-forbidden]
+enabled = true
+port    = http,https
+filter  = nginx-forbidden
+backend = auto
+logpath = %(nginx_error_log)s
+
+[nginx-sslerror]
+enabled = true
+port    = http,https
+filter  = nginx-sslerror
+backend = auto
+logpath = %(nginx_error_log)s
+
+[ufw]
+enabled = false
+filter  = ufw
+logpath = /var/log/ufw.log
+
+

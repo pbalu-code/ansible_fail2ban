@@ -1,0 +1,38 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for ansible_fail2ban
+- name: Install Fail2Ban
+  ansible.builtin.apt:
+    name: 
+      - ufw
+      - fail2ban
+    update_cache: True
+    cache_valid_time: 3600
+  tags:
+    - fail2ban
+
+- name: Gether installed packages facts
+  ansible.builtin.package_facts:
+    manager: apt
+  tags:
+    - fail2ban
+
+- name: include apache2 fail2ban tasks
+  ansible.builtin.include_tasks: apache2.yml
+  when: "'apache2' in ansible_facts.packages"
+  tags:
+    - fail2ban
+
+- name: include nginx fail2ban tasks
+  ansible.builtin.include_tasks: nginx.yml
+  when: "'nginx' in ansible_facts.packages"
+  tags:
+    - fail2ban
+
+- name: Ensure fail2ban is enabled and started
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+  tags:
+    - fail2ban

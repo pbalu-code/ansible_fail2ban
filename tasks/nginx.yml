@@ -1,0 +1,75 @@
+---
+- name: Create nginx-sslerror.conf
+  ansible.builtin.blockinfile:
+    path: /etc/fail2ban/filter.d/nginx-sslerror.conf
+    marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    marker_begin: BEGIN
+    marker_end: END
+    block: |
+      [Definition]
+      failregex = \[crit\] \d+\#\d+: \*\d+ SSL_do_handshake\(\) failed \(SSL: error:1417D18C:SSL routines:tls_process_client_hello:version too low\) while SSL handshaking, client: <HOST>, server: \S*\s*$
+      ignoreregex = 
+      journalmatch = _SYSTEMD_UNIT=nginx.service + _COMM=nginx
+    insertafter: EOF
+    create: True
+    backup: True
+    mode: '0640'
+    owner: root
+    group: root
+  notify: Restart fail2ban
+  tags:
+    - fail2ban
+
+- name: Create nginx-4xx.conf
+  ansible.builtin.blockinfile:
+    path: /etc/fail2ban/filter.d/nginx-4xx.conf
+    marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    marker_begin: BEGIN
+    marker_end: END
+    block: |
+      [Definition]
+      failregex = ^<HOST>.*"(GET|POST|HEAD).*" (404|444|403|400) .*$
+      ignoreregex = .*(robots.txt|favicon.ico|jpg|png)
+      journalmatch = _SYSTEMD_UNIT=nginx.service + _COMM=nginx
+    insertafter: EOF
+    create: True
+    backup: True
+    mode: '0640'
+    owner: root
+    group: root
+  notify: Restart fail2ban
+  tags:
+    - fail2ban
+
+- name: Create nginx-forbidden.conf
+  ansible.builtin.blockinfile:
+    path: /etc/fail2ban/filter.d/nginx-forbidden.conf
+    marker: "# {mark} ANSIBLE MANAGED BLOCK"
+    marker_begin: BEGIN
+    marker_end: END
+    block: |
+      [Definition]
+      failregex = directory index of .+ is forbidden, client: <HOST>, server: .+
+      ignoreregex =
+      journalmatch = _SYSTEMD_UNIT=nginx.service + _COMM=nginx
+    insertafter: EOF
+    create: True
+    backup: True
+    mode: '0640'
+    owner: root
+    group: root
+  notify: Restart fail2ban
+  tags:
+    - fail2ban
+
+- name: Set Custom jail conf
+  ansible.builtin.template:
+    src: f2b_nginx_jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    backup: True
+    mode: '0640'
+    owner: root
+    group: root
+  notify: Restart fail2ban
+  tags:
+    - fail2ban
